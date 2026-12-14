@@ -1,0 +1,4 @@
+Sample photos for the read-only journal, in order of asset number
+https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=800&q=80
+https://images.unsplash.com/photo-1476224203421-9ac39bcb3327?w=800&q=80
+https://images.unsplash.com/photo-1517673400267-0251440c45dc?w=800&q=80

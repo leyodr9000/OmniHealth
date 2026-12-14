@@ -1,125 +1,47 @@
-# OmniHealth
+# 青禾健康 · OmniHealth
 
-个人健康数据记录与分析应用。Kotlin + Jetpack Compose + Room，单模块 MVVM 架构，离线可用；AI 功能可选，未配置时由本地规则引擎兜底。
+基于 Android 的个人健康管理 App，使用 Kotlin、Jetpack Compose 和 Room 开发。可在 Material 3 和 MIUIX 两套界面间切换。日常记录保存在本机，基础功能无需配置 AI。
 
----
+## 使用方式
 
-## 适用范围
+- **首页**　查看每日记录、天气和步数，开始、暂停或结束训练。首次开启持续计步需要设备支持计步传感器，并按系统提示授权。可从通知栏或应用内停止。
+- **时间线**　按日期浏览饮食、饮水、活动、睡眠和身体指标，左右滑动切换分类。
+- **趋势**　查看最近七天的变化，按需请求 AI 建议。缺失日期不当作零值。
+- **速记**　拍照、输入文字或使用本地语音转写，核对识别结果后保存。餐食热量可先用离线数据估算。
+- **设置**　切换主题、配置模型与接口、管理本机数据及备份。
 
-| 项 | 说明 |
-|---|---|
-| 平台 | Android 8.0 及以上（minSdk 26），compileSdk / targetSdk 35 |
-| 数据存储 | 全部保存在本机 Room 数据库，不上传云端 |
-| 网络 | 仅在主动配置 API Key 后发起 AI 请求；其余功能完全离线 |
-| 定位 | 个人自用记录工具，非医疗器械，不提供诊断或治疗建议 |
+## 在本地构建
 
----
+使用 JDK 17、Android SDK 36 和仓库内的 Gradle Wrapper。最低系统版本为 Android 8.0（API 26）。在 Android Studio 中打开项目根目录，或先设置 ANDROID_HOME 再运行以下命令。首次构建需要联网下载 Gradle 及依赖。
 
-## 安装
+~~~powershell
+.\gradlew.bat :app:testReleaseUnitTest :app:assembleRelease
+~~~
 
-预编译包位于仓库 Releases：
+macOS 和 Linux 使用 ./gradlew。未签名产物位于 app/build/outputs/apk/release/app-release-unsigned.apk。安装前请使用自己的签名证书。仓库提供的 sign-release.ps1 适用于安装了 Android Studio 和 Build Tools 36.0.0 的 Windows 环境，首次使用会在当前用户的本地应用数据目录生成签名材料。请妥善备份，勿提交到仓库。
 
-```
-https://github.com/leyodr9000/OmniHealth/releases/latest/download/OmniHealth-release.apk
-```
+连接独立测试设备或模拟器后，可以单独运行数据库和备份相关测试。
 
-release 构建经 R8 混淆与资源压缩，并带 baseline profile；包含 arm64-v8a / armeabi-v7a / x86_64 ABI。自行构建见「构建」。
+~~~powershell
+.\gradlew.bat :app:connectedDebugAndroidTest "-Pandroid.testInstrumentationRunnerArguments.package=com.omnihealth.app.data"
+~~~
 
----
+## 版本与数据
 
-## 功能
+当前版本为 0.1.0，Release 包名为 com.omnihealth.app.studio.release。此前仓库中的旧应用使用不同包名，安装新版不会自动迁移旧应用数据。卸载旧应用前请先保存所需记录。不同包名或签名的应用无法直接覆盖安装。
 
-| 模块 | 内容 |
-|---|---|
-| 首页 | 五维加权健康分、今日四项指标、习惯打卡、AI 结论（单句） |
-| 饮食 | 253 条预置食物字典（中英文名、热量、宏量营养素），按克数记录，三餐分类，当日汇总 |
-| 运动 | `TYPE_STEP_COUNTER` 计步（跨天重置基线）、训练计时器 |
-| 统计 | MPAndroidChart 五类图表：折线、柱+线组合、饼图、带目标线柱状、雷达 |
-| AI 顾问 | 七日报告与对话；OpenAI 兼容接口，无 Key 时走离线规则引擎 |
-| 提醒 | WorkManager 定时：饮水每 2 小时、睡前 22:30，本地通知 |
-| 导出 | 全量 CSV：体征、饮食、步数、训练、习惯 |
-| 设置 | 分组列表与二级页：资料、目标、提醒、外观、AI 接口、导出、关于 |
+## 隐私与网络
 
-## 界面引擎
+- 仓库不提供 API 密钥。可在应用中填写兼容 Chat Completions 的 HTTPS 基础地址、模型名称和自己的密钥。图片识别需要支持图片输入的模型。
+- 语音在本机转写。使用 AI 功能时，相关文本、图片或趋势数据会发送到用户配置的服务。请在使用前确认服务的数据处理方式。
+- 天气通过 UAPIS 获取，支持粗略定位和手动刷新。后台计步受设备硬件、省电策略和权限状态影响。
+- 营养数值和 AI 建议仅供日常记录参考。
 
-- **三套配色**：Miuix 玻璃、莫兰迪 MD3、暗色高对比，统一由 `OmniPalette` 驱动。
-- **三套导航骨架**：四 Tab + 中央 FAB、五 Tab 玻璃底栏、三 Tab 悬浮胶囊。
-- **中英实时切换**：`LocalizedApp` 覆盖 Context 与 Configuration，切换后不重启、不回到首页。
-- 所有选择持久化于 DataStore。
+## 资源与来源
 
-## 架构
+- [离线语音模型来源](app/src/main/assets/paraformer/README.md) 和 [sherpa-onnx 许可](app/src/main/assets/paraformer/sherpa-license.txt)
+- [离线食物热量数据说明](app/src/main/assets/food-energy-source.md)
+- [时间线示例照片来源](docs/meal-preview-sources.txt)
+- [天气城市索引生成脚本](tools/weather_cities.py)
 
-```
-data/    local(Room 9 实体 + DAO) · datastore · remote(Retrofit + 离线引擎) · repository · work · export
-domain/  util(HealthCalculator / StepSensorManager / TimeUtils) · model(HealthContext)
-ui/      theme(三套调色板 + 玻璃修饰符) · chart(五类图 + 样式器)
-         navigation(三套底栏) · components(Bento / 快捷记录 / 主按钮)
-         screens(home / diet_sport / stats / ai_advisor / settings)
-```
-
-- MVVM：每页一个 ViewModel + StateFlow，ViewModel 挂在 Activity 作用域，切 Tab 不重建。
-- 计算逻辑纯函数化：`HealthCalculator`（BMI、Mifflin-St Jeor BMR、TDEE、宏量分配、五维评分）不依赖 Android，可独立单测。
-
-## 技术栈
-
-| 项 | 版本 |
-|---|---|
-| Kotlin / KSP | 2.0.21 / 2.0.21-1.0.28 |
-| AGP | 8.7.3 |
-| Compose BOM | 2024.10.01 |
-| Room | 2.6.1 |
-| DataStore / WorkManager | 1.1.1 / 2.9.1 |
-| Retrofit / OkHttp | 2.11.0 / 4.12.0 |
-| Navigation Compose | 2.8.4 |
-
-## 性能
-
-| 项 | 做法 |
-|---|---|
-| 冷启动 | 模拟器实测约 0.3 s：WorkManager 按需初始化、release + R8、baseline profile |
-| 重组 | Compose 编译器报告审计：无 non-skippable Composable，状态类标注 `@Immutable` |
-| 滚动 | 列表行不建图层、使用 `contentType` 复用、Tab 瞬切 |
-| 绘制 | 单层线性渐变背景，无阴影与离屏层 |
-
-## 构建
-
-环境：JDK 17、Android SDK 35。
-
-```bash
-./gradlew :app:assembleRelease      # 需要 keystore.properties
-./gradlew :app:testDebugUnitTest    # 单元测试
-```
-
-`keystore.properties` 不入库：
-
-```properties
-storeFile=keystore/omnihealth.jks
-storePassword=****
-keyAlias=omnihealth
-keyPassword=****
-```
-
-## 测试
-
-`app/src/test` 下 10 个测试类、53 个 `@Test`，覆盖健康计算、步数基线与数据仓库逻辑。
-
-## 已知限制
-
-- 计步依赖 `TYPE_STEP_COUNTER` 硬件传感器，无该传感器的设备上计步不可用（提供模拟器补步入口）。
-- 食物字典为静态内置数据，来源为常见食物近似值，未做逐条营养学审核。
-- AI 输出质量取决于所用模型；未配置 Key 时离线规则引擎只生成模板化结论。
-- 单模块单 Activity，未做平板/横屏专门适配。
-- 图表库为 MPAndroidChart（View 体系），与 Compose 通过 AndroidView 桥接。
-
-## 里程碑
-
-- M0 工程骨架、主题引擎、三套导航
-- M1 数据层（Room + 食物字典）
-- M2 健康计算引擎、步数传感器、单元测试
-- M3 UI 引擎（玻璃卡片、Bento、快捷记录）
-- M4 首页仪表盘（真实数据 + 五维评分）
-- M5 饮食与运动
-- M6 图表分析
-- M7 AI 顾问（云端 + 离线兜底）
-- M8 设置分组、编辑、习惯、提醒
-- M9 发布：签名包、R8、启动优化、数据导出、关于页
+仓库包含本地转写模型和 Android 推理库，克隆时需要下载这些二进制文件。

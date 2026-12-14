@@ -1,19 +1,27 @@
-*.iml
+# Android
 .gradle/
-/local.properties
-/.idea/
-.DS_Store
-/build
-/captures
-.externalNativeBuild
-.cxx
+**/build/
 local.properties
-/app/build/
-*.hprof
-*.log
-.staging/
+*.iml
+.idea/
 
-keystore.properties
-keystore/
+# Local build, signing and internal test data
+.kotlin/
+*.log
+*.apk
+*.aab
+*.idsig
 *.jks
 *.keystore
+*.p12
+*.dpapi
+*.corrupt-backup
+keystore.properties
+.env
+.env.*
+**/assets/internal-config
+**/assets-internal-config.tmp
+captures/
+.externalNativeBuild/
+.cxx/
+__pycache__/

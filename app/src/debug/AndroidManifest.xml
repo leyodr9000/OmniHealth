@@ -1,0 +1,11 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <service android:name=".LifecycleProbeService" android:exported="false" android:foregroundServiceType="health" />
+        <!-- Debug-only, private provider used by connected ContentResolver integration tests. -->
+        <provider
+            android:name="com.omnihealth.app.data.RoundTripContentProvider"
+            android:authorities="com.omnihealth.app.studio.test.roundtrip"
+            android:exported="false" />
+    </application>
+</manifest>
+
